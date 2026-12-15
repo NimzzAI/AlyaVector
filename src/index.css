@@ -1,0 +1,320 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * AlyaVector design tokens — "the workbench".
+ * Chrome is a quiet sage-grey desk; the one loud surface is the cutting-mat
+ * viewport where artwork is laid out like a selected object in a vector editor.
+ */
+:root {
+  --paper: #e6eae7;
+  --surface: #fafbfa;
+  --sunken: #eff2f0;
+  --raised: #ffffff;
+  --ink: #15211c;
+  --ink-2: #4a5a53;
+  --ink-3: #7c8a84;
+  --line: #d2dad5;
+  --line-2: #e2e7e4;
+  --accent: #1d5c4a;
+  --accent-hover: #164a3b;
+  --accent-soft: #dbe9e2;
+  --on-accent: #ffffff;
+  --danger: #b42318;
+  --danger-soft: #fdeceb;
+  --mat: #25493f;
+  --mat-deep: #1d3c33;
+  --mat-grid: rgba(226, 243, 235, 0.07);
+  --mat-grid-major: rgba(226, 243, 235, 0.15);
+  --mat-ink: #a6c3b8;
+  --signal: #00f5a0;
+  --code-bg: #14201b;
+  --code-ink: #cfe3da;
+  --shadow-pop: 0 18px 40px -18px rgba(14, 33, 26, 0.35), 0 2px 6px -2px rgba(14, 33, 26, 0.12);
+  color-scheme: light;
+}
+
+.dark {
+  --paper: #0d1411;
+  --surface: #131c18;
+  --sunken: #19231f;
+  --raised: #1d2824;
+  --ink: #e2ebe7;
+  --ink-2: #9fb0a8;
+  --ink-3: #6b7d75;
+  --line: #25322c;
+  --line-2: #1e2a25;
+  --accent: #6dd1a9;
+  --accent-hover: #8adfbd;
+  --accent-soft: #1b362d;
+  --on-accent: #0d1411;
+  --danger: #f97066;
+  --danger-soft: #3a1a17;
+  --mat: #173129;
+  --mat-deep: #112620;
+  --mat-grid: rgba(226, 243, 235, 0.05);
+  --mat-grid-major: rgba(226, 243, 235, 0.11);
+  --mat-ink: #7fa597;
+  --code-bg: #0f1814;
+  --code-ink: #cfe3da;
+  --shadow-pop: 0 18px 40px -18px rgba(0, 0, 0, 0.7), 0 2px 6px -2px rgba(0, 0, 0, 0.4);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --font-sans: "Archivo", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-sunken: var(--sunken);
+  --color-raised: var(--raised);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-line: var(--line);
+  --color-line-2: var(--line-2);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-soft: var(--accent-soft);
+  --color-on-accent: var(--on-accent);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-mat: var(--mat);
+  --color-mat-deep: var(--mat-deep);
+  --color-mat-ink: var(--mat-ink);
+  --color-signal: var(--signal);
+  --color-code: var(--code-bg);
+  --color-code-ink: var(--code-ink);
+
+  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background: var(--paper);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    min-height: 100dvh;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--accent) 22%, transparent);
+  }
+
+  code,
+  pre,
+  kbd {
+    font-family: var(--font-mono);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+
+  option {
+    background-color: var(--raised);
+    color: var(--ink);
+  }
+}
+
+/* Expanded width cut of Archivo — the display voice of the brand. */
+.font-wide {
+  font-stretch: 125%;
+  font-variation-settings: "wdth" 125;
+  letter-spacing: -0.02em;
+}
+
+.font-narrow {
+  font-stretch: 88%;
+  font-variation-settings: "wdth" 88;
+}
+
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Cutting-mat viewport ---------- */
+.mat {
+  background-color: var(--mat);
+  background-image:
+    linear-gradient(var(--mat-grid-major) 1px, transparent 1px),
+    linear-gradient(90deg, var(--mat-grid-major) 1px, transparent 1px),
+    linear-gradient(var(--mat-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--mat-grid) 1px, transparent 1px);
+  background-size:
+    100px 100px,
+    100px 100px,
+    20px 20px,
+    20px 20px;
+  background-position: -1px -1px;
+}
+
+.ruler-x {
+  background-image:
+    repeating-linear-gradient(90deg, var(--mat-ink) 0 1px, transparent 1px 100px),
+    repeating-linear-gradient(90deg, color-mix(in srgb, var(--mat-ink) 70%, transparent) 0 1px, transparent 1px 20px);
+  background-size:
+    100% 10px,
+    100% 5px;
+  background-repeat: no-repeat;
+  background-position:
+    0 100%,
+    0 100%;
+}
+
+.ruler-y {
+  background-image:
+    repeating-linear-gradient(180deg, var(--mat-ink) 0 1px, transparent 1px 100px),
+    repeating-linear-gradient(180deg, color-mix(in srgb, var(--mat-ink) 70%, transparent) 0 1px, transparent 1px 20px);
+  background-size:
+    10px 100%,
+    5px 100%;
+  background-repeat: no-repeat;
+  background-position:
+    100% 0,
+    100% 0;
+}
+
+/* Transparency checker inside the artboard */
+.checker {
+  background-color: #ffffff;
+  background-image:
+    linear-gradient(45deg, #e9ecea 25%, transparent 25%),
+    linear-gradient(-45deg, #e9ecea 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #e9ecea 75%),
+    linear-gradient(-45deg, transparent 75%, #e9ecea 75%);
+  background-size: 16px 16px;
+  background-position:
+    0 0,
+    0 8px,
+    8px -8px,
+    -8px 0;
+}
+
+/* Dimming other layers while one is focused (no per-path re-render). */
+.layers-focusing > path {
+  fill-opacity: 0.22;
+}
+
+/* ---------- Range slider ---------- */
+input[type="range"].slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 20px;
+  background: transparent;
+  outline: none;
+  --fill: 50%;
+}
+
+input[type="range"].slider::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent) var(--fill), var(--line) var(--fill));
+}
+
+input[type="range"].slider::-moz-range-track {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--line);
+}
+
+input[type="range"].slider::-moz-range-progress {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--accent);
+}
+
+input[type="range"].slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  margin-top: -5px;
+  border-radius: 3px;
+  background: var(--raised);
+  border: 2px solid var(--accent);
+  transition: transform 160ms var(--ease-out-quint);
+}
+
+input[type="range"].slider::-moz-range-thumb {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--raised);
+  border: 2px solid var(--accent);
+}
+
+input[type="range"].slider:active::-webkit-slider-thumb {
+  transform: scale(1.25) rotate(45deg);
+}
+
+input[type="range"].slider:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 25%, transparent);
+}
+
+/* ---------- Scrollbars ---------- */
+.scroll-thin {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+
+.scroll-thin::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.scroll-thin::-webkit-scrollbar-thumb {
+  background: var(--line);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+.scroll-thin::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* ---------- Code tokens ---------- */
+.tok-tag {
+  color: #8fd6b6;
+}
+.tok-attr {
+  color: #e7c98a;
+}
+.tok-str {
+  color: #a8c7f0;
+}
+.tok-com {
+  color: #6c8a7e;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
