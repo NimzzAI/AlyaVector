@@ -89,8 +89,8 @@ Requirements: **Node.js 20+**
 
 ```bash
 # 1. Clone and install dependencies
-git clone https://github.com/NimzzAI/alyavector.git
-cd alyavector
+git clone https://github.com/NimzzAI/AlyaVector.git
+cd AlyaVector
 npm install
 
 # 2. Configure site URL metadata (optional for local dev)
