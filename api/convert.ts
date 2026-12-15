@@ -4,7 +4,7 @@ import {
   convertImageBuffer,
   decodeBase64Image,
   sanitizeFilename,
-} from '../src/lib/apiCore';
+} from '../src/lib/apiCore.js';
 
 interface VercelReq extends IncomingMessage {
   body?: unknown;

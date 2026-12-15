@@ -8,9 +8,9 @@ import {
   type PivotMode,
   type VectorizeOptions,
   type VectorizeResult,
-} from './vectorizer';
+} from './vectorizer.js';
 
-import { CONVERSION_PRESETS, type PresetDefinition } from './presetsClient';
+import { CONVERSION_PRESETS, type PresetDefinition } from './presetsClient.js';
 
 export { CONVERSION_PRESETS, type PresetDefinition };
 

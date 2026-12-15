@@ -126,8 +126,8 @@ app.post('/api/convert', ...);`,
 ];
 
 const DEPLOY_CLI = `# 1. Clone repositori dan pasang dependensi
-git clone https://github.com/NimzzAI/alyavector.git
-cd alyavector
+git clone https://github.com/NimzzAI/AlyaVector.git
+cd AlyaVector
 npm install
 
 # 2. Jalankan lokal (Frontend + REST API di port 3000)
@@ -188,7 +188,7 @@ export function OpenSourceSection({ lang }: OpenSourceSectionProps) {
         </div>
 
         <a
-          href="https://github.com/NimzzAI"
+          href="https://github.com/NimzzAI/AlyaVector"
           target="_blank"
           rel="noreferrer"
           className="inline-flex h-9 shrink-0 items-center gap-2 self-start rounded-lg border border-line bg-raised px-3.5 text-[13px] font-medium text-ink transition-colors hover:border-ink-3"

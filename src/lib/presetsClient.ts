@@ -1,4 +1,4 @@
-import type { VectorizeOptions } from './vectorizer';
+import type { VectorizeOptions } from './vectorizer.js';
 
 export interface PresetDefinition {
   id: string;

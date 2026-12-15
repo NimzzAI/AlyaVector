@@ -1,5 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'http';
-import { MAX_IMAGE_BYTES } from '../src/lib/apiCore';
+import { MAX_IMAGE_BYTES } from '../src/lib/apiCore.js';
 
 interface VercelRes extends ServerResponse {
   status: (code: number) => VercelRes;

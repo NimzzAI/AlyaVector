@@ -1,5 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'http';
-import { CONVERSION_PRESETS } from '../src/lib/apiCore';
+import { CONVERSION_PRESETS } from '../src/lib/apiCore.js';
 
 interface VercelRes extends ServerResponse {
   status: (code: number) => VercelRes;
