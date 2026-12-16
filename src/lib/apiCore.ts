@@ -136,6 +136,52 @@ export function decodeBase64Image(input: string): Buffer {
   return buffer;
 }
 
+const PY_ENGINE_DEFAULT_TIMEOUT_MS = 25_000;
+
+/**
+ * Optional Python engine (python/alya_engine): higher accuracy at the same layer budget.
+ * Called over HTTP at PY_ENGINE_URL. If unset or failing, the caller falls back to the TypeScript engine.
+ */
+async function convertWithPythonEngine(
+  imageBuffer: Buffer,
+  options: Partial<VectorizeOptions>
+): Promise<VectorizeResult> {
+  const base = (process.env.PY_ENGINE_URL || '').trim().replace(/\/+$/, '');
+  if (!base) throw new Error('PY_ENGINE_URL belum diatur');
+
+  const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+  if (process.env.PY_ENGINE_TOKEN) headers['x-engine-token'] = process.env.PY_ENGINE_TOKEN;
+  const timeoutMs = Number(process.env.PY_ENGINE_TIMEOUT_MS) || PY_ENGINE_DEFAULT_TIMEOUT_MS;
+
+  const resp = await fetch(`${base}/convert`, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({ imageBase64: imageBuffer.toString('base64'), options }),
+    signal: AbortSignal.timeout(timeoutMs),
+  });
+  const data = (await resp.json().catch(() => null)) as {
+    ok?: boolean;
+    error?: string;
+    stats?: VectorizeResult['stats'];
+    palette?: VectorizeResult['palette'];
+    options?: Partial<VectorizeOptions>;
+    xml?: string;
+    svg?: string;
+  } | null;
+
+  if (!resp.ok || !data?.ok || !data.xml || !data.svg || !data.stats) {
+    throw new Error(data?.error || `HTTP ${resp.status}`);
+  }
+  return {
+    layers: [],
+    palette: data.palette ?? [],
+    xml: data.xml,
+    svg: data.svg,
+    stats: { ...data.stats, engine: 'python' },
+    options: { ...DEFAULT_VECTORIZE_OPTIONS, ...(data.options as Partial<VectorizeOptions>) },
+  };
+}
+
 export async function convertImageBuffer(
   imageBuffer: Buffer,
   rawOptions: Record<string, unknown> = {}
@@ -148,6 +194,18 @@ export async function convertImageBuffer(
   }
 
   const options = parseVectorizeOptions(rawOptions);
+
+  // engine=python: try the Python engine first, fall back to TypeScript if it is unavailable
+  let engineNote: string | undefined;
+  if (String(rawOptions.engine ?? 'ts').toLowerCase() === 'python') {
+    try {
+      return await convertWithPythonEngine(imageBuffer, options);
+    } catch (err) {
+      const why = err instanceof Error ? err.message : 'tidak diketahui';
+      engineNote = `Python engine unavailable (${why}); using the TypeScript engine.`;
+    }
+  }
+
   const maxTrace = Math.min(800, Math.max(120, Math.round(options.traceResolution ?? 380)));
 
   let decoded;
@@ -178,7 +236,7 @@ export async function convertImageBuffer(
     throw new Error('Dimensi gambar tidak valid.');
   }
 
-  return vectorizeRGBA(
+  const result = vectorizeRGBA(
     {
       width: info.width,
       height: info.height,
@@ -186,4 +244,7 @@ export async function convertImageBuffer(
     },
     options
   );
+  result.stats.engine = 'ts';
+  if (engineNote) result.stats.engineNote = engineNote;
+  return result;
 }

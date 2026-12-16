@@ -6,3 +6,10 @@ coverage/
 *.log
 .env*
 !.env.example
+
+# Python engine
+__pycache__/
+*.pyc
+.pytest_cache/
+python/benchmark/out/
+python/benchmark/ts/

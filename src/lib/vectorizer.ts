@@ -145,6 +145,12 @@ export interface VectorizeStats {
   /** Computed pixel coverage of retained layers (0 - 100%) */
   areaCoverage: number;
   hasTransparency: boolean;
+  /** Engine yang benar-benar dipakai ('ts' bawaan, 'python' bila tersedia). */
+  engine?: 'ts' | 'python';
+  /** Catatan bila engine yang diminta tidak tersedia dan terjadi fallback. */
+  engineNote?: string;
+  /** Rata-rata CIE Lab dE terhadap gambar asli (hanya dari engine Python). */
+  meanDeltaE?: number;
 }
 
 export interface VectorizeResult {

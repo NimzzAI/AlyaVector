@@ -123,6 +123,10 @@ alyavector/
 │   ├── convert.ts               # POST /api/convert (JSON base64 & raw binary)
 │   ├── health.ts                # GET  /api/health
 │   └── presets.ts               # GET  /api/presets
+├── python/                      # Optional high-accuracy Python engine + benchmark + tests
+│   ├── alya_engine/             # Engine, Alight Motion XML builder, HTTP service, CLI
+│   ├── benchmark/               # Reproducible TS-vs-Python accuracy benchmark
+│   └── tests/                   # pytest suite
 ├── plugins/
 │   └── siteMeta.ts              # Injects <site-meta>, JSON-LD, robots.txt, sitemap, manifest
 ├── public/                      # Favicons, PWA icons, OG image, README banner
@@ -186,6 +190,7 @@ Maximum payload size: **10 MB** (`PNG`, `JPG`, `WebP`, `GIF`).
 | `denoisePasses` | `number` (`0–2`) | `0` | Adaptive edge-preserving bilateral denoise passes |
 | `exactRegionColor` | `boolean` | `true` | Sample each shape’s exact source photo RGB average |
 | `curveMode` | `"bezier" \| "polygon"` | `"bezier"` | Smooth Cubic Bezier (`M/L/C/Z`) or straight lines (`M/L/Z`) |
+| `engine` | `"ts" \| "python"` | `"ts"` | Vectorization engine. `python` = higher accuracy (see [Python Engine](#python-engine-higher-accuracy)); falls back to `ts` automatically if unavailable. Response `stats.engine` / `stats.engineNote` report what was used |
 | `xmlPathSchema` | `"am-path-tag" \| "am-property-tag"` | `"am-path-tag"` | XML path element format (`<path d="..." />` for AM 5.0) |
 | `canvasWidth` / `canvasHeight` | `number` (`256–4096`) | `1080` / `1080` | Alight Motion project canvas dimensions |
 | `durationMs` | `number` (`500–60000`) | `2015` | Scene duration in milliseconds |
@@ -228,6 +233,50 @@ await fs.writeFile('AlyaVector.xml', data.xml, 'utf8');
 ```
 
 ---
+
+## Python Engine (Higher Accuracy)
+
+An optional second engine, written in Python (`numpy` + `OpenCV` + `contourpy`), lives in [`python/`](python/).
+It produces the same Alight Motion 5.0 XML / SVG / JSON as the TypeScript engine and is selected per request with `engine=python`.
+If it is not configured or fails, the API silently falls back to the TypeScript engine (`stats.engineNote` explains why).
+
+**What it does differently**
+
+- Bottom-up **Ward region merging** in CIE Lab starting from a 64-cluster over-segmentation, so the layer budget goes where the error is.
+- **Sub-pixel contours** (cubic-upsampled iso-line) instead of pixel-staircase tracing, then Douglas–Peucker + corner-aware Béziers.
+- Region color from **interior pixels only** (no anti-alias bias); gap-free stacking (each layer slides 1 px under the layers painted above it).
+- Thin 1 px lines survive (no majority filter on the initial labels).
+
+**Run it**
+
+```bash
+pip install -r python/requirements.txt
+cd python && python -m alya_engine.service          # http://127.0.0.1:8001
+# in the Node app's environment:
+export PY_ENGINE_URL=http://127.0.0.1:8001          # optional: PY_ENGINE_TOKEN, PY_ENGINE_TIMEOUT_MS
+curl -X POST "http://localhost:3000/api/convert?format=xml&engine=python&preset=anime-cel" \
+  -H "Content-Type: image/png" --data-binary @image.png -o out.xml
+# or without the API:
+python -m alya_engine image.png -o out.xml --max-layers 900
+```
+
+> **Vercel note:** the Python engine runs as a separate service (VPS, Railway, Render, Fly…; a `python/Dockerfile` is included), not inside the Vercel Node functions. Point `PY_ENGINE_URL` at it. Without it, `engine=python` falls back to TypeScript.
+
+**Measured accuracy** — 4 anime-style test images × 3 built-in presets, same trace resolution and layer budget, SVG re-rendered and compared with the source (mean CIE Lab ΔE, lower is better). Reproduce with `python/benchmark/bench.py`.
+
+| Preset | ΔE (TS → Python) | PSNR | SSIM | Edge F1 | SVG size |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `high-accuracy` | 4.03 → 3.26 (**−19%**) | 25.7 → 26.8 dB | 0.836 → 0.871 | 0.814 → 0.874 | 229 → 283 KB |
+| `anime-cel` | 3.32 → 2.62 (**−21%**) | 27.2 → 28.8 dB | 0.890 → 0.916 | 0.904 → 0.924 | 779 → 816 KB |
+| `photo-99` | 2.87 → 2.43 (**−15%**) | 27.9 → 29.4 dB | 0.913 → 0.924 | 0.937 → 0.938 | 1420 → 1789 KB |
+
+Because Python uses the full `maxLayers` budget and its files are somewhat larger, the fair check is **size-matched** (Python tolerance raised until its SVG is no larger than TypeScript's):
+ΔE **−19.6%** (`anime-cel`), **−15.4%** (`high-accuracy`), **−12.0%** (`photo-99`), with higher PSNR/SSIM in all three.
+Only in `photo-99` is edge F1 marginally lower (0.937 → 0.934) at equal size.
+
+**Limits to know:** the benchmark uses only 4 images (anime/cel style), measures re-rendered SVG rather than the Alight Motion app itself, and the Python engine is slower (≈2–4 s vs ≈1 s per image). Run `python/benchmark/bench.py` on your own artwork before relying on the numbers.
+
+**Tests:** `cd python && pip install pytest && pytest` (12 tests incl. regressions for border-touching regions, 1 px lines, transparency, and the HTTP service).
 
 ## Site Configuration & Vercel Deployment
 

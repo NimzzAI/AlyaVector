@@ -19,5 +19,6 @@ export default function handler(req: IncomingMessage, res: VercelRes) {
     supportedFormats: ['image/png', 'image/jpeg', 'image/webp', 'image/gif'],
     maxBytes: MAX_IMAGE_BYTES,
     outputFormats: ['json', 'xml', 'svg'],
+    engines: process.env.PY_ENGINE_URL ? ['ts', 'python'] : ['ts'],
   });
 }

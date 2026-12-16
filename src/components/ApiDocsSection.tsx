@@ -107,6 +107,13 @@ const PARAM_ROWS = [
     descEn: 'Smooth Cubic Bezier curves (M/L/C/Z) or pure straight polygons (M/L/Z).',
   },
   {
+    name: 'engine',
+    type: '"ts" | "python"',
+    defaultVal: '"ts"',
+    descId: 'Mesin vektorisasi. "python" = akurasi lebih tinggi (perlu PY_ENGINE_URL); otomatis fallback ke "ts" bila tidak tersedia.',
+    descEn: 'Vectorization engine. "python" = higher accuracy (needs PY_ENGINE_URL); automatically falls back to "ts" if unavailable.',
+  },
+  {
     name: 'xmlPathSchema',
     type: '"am-path-tag" | "am-property-tag"',
     defaultVal: '"am-path-tag"',
@@ -182,6 +189,7 @@ export function ApiDocsSection({
   const [testFormat, setTestFormat] = useState<'json' | 'xml' | 'svg'>('json');
   const [testPreset, setTestPreset] = useState<string>('anime-cel');
   const [testSchema, setTestSchema] = useState<XmlPathSchema>('am-path-tag');
+  const [testEngine, setTestEngine] = useState<'ts' | 'python'>('ts');
   const [testReverse, setTestReverse] = useState<boolean>(false);
   const [isTesting, setIsTesting] = useState(false);
   const [testResult, setTestResult] = useState<{
@@ -348,6 +356,7 @@ print(f"Done: {payload['stats']['retainedShapes']} layers ({payload['stats']['xm
           options: {
             preset: testPreset,
             xmlPathSchema: testSchema,
+            engine: testEngine,
             canvasWidth: currentOptions.canvasWidth,
             canvasHeight: currentOptions.canvasHeight,
             projectTitle: chosenImage.name || 'AlyaVector',
@@ -521,6 +530,18 @@ print(f"Done: {payload['stats']['retainedShapes']} layers ({payload['stats']['xm
               <option value="json">application/json</option>
               <option value="xml">application/xml</option>
               <option value="svg">image/svg+xml</option>
+            </Select>
+          </Field>
+
+          <Field label="engine" htmlFor="api-test-engine">
+            <Select
+              id="api-test-engine"
+              className="font-mono"
+              value={testEngine}
+              onChange={(e) => setTestEngine(e.target.value as 'ts' | 'python')}
+            >
+              <option value="ts">ts</option>
+              <option value="python">python</option>
             </Select>
           </Field>
 
